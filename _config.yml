@@ -1,3 +1,4 @@
 exclude:
   - AI_WORKFLOW_STATE.md
   - README.md
+  - scripts
