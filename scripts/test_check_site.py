@@ -85,6 +85,14 @@ class CheckSite(unittest.TestCase):
         self.edit('index.html', 'destination=11+Gorman', 'destination=12+Gorman')
         self.assertFails('map link https://www.google.com/maps/dir/')
 
+    def test_footer_address(self):
+        self.edit('index.html', '<div>11 Gorman Bridge Rd, Asheville, NC 28804', '<div>12 Gorman Bridge Rd, Asheville, NC 28803')
+        self.assertFails('address "12 Gorman Bridge Rd" is shown', 'address "Asheville, NC 28803" is shown')
+
+    def test_map_link_house_number_prefix(self):
+        self.edit('index.html', 'maps?q=11+Gorman', 'maps?q=211+Gorman')
+        self.assertFails('map link https://www.google.com/maps?q=211+Gorman')
+
     def test_mailto_link(self):
         self.edit('index.html', 'mailto:info@', 'mailto:rent@')
         self.assertFails('email rent@gormanministorage.com is shown or linked', 'no mailto: link')

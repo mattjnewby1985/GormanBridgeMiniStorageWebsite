@@ -3,7 +3,8 @@
 Run from the repo root: python3 -I scripts/check_site.py [site-dir]. Exits 1 on any mismatch.
 The SelfStorage JSON-LD block in index.html is the reference; these must agree with it:
   - phone: every tel: link and every number shown in index.html and 404.html;
-  - address: the street and "City, ST ZIP" in the visible text, every Google Maps link and hasMap;
+  - address: every copy of the street and "City, ST ZIP" in the visible text, every Google Maps
+    link and hasMap (exact house number and ZIP);
   - hours: each opens-closes pair shown as "7:00 AM – 8:00 PM", "every day" or "daily" for a
     7-day schedule, and no other time of day in the visible text or the meta descriptions;
   - email: every mailto: link and every address shown.
@@ -120,13 +121,22 @@ def check(root):
         errors.append('index.html: no phone number is shown')
 
     a = biz.get('address', {})
-    street, postal = a.get('streetAddress', ''), a.get('postalCode', '')
-    for part in (street, f"{a.get('addressLocality')}, {a.get('addressRegion')} {postal}"):
+    street, town, region, postal = (a.get(k, '') for k in ('streetAddress', 'addressLocality', 'addressRegion', 'postalCode'))
+    city = f'{town}, {region} {postal}'
+    for part in (street, city):
         if part not in home.text:
             errors.append(f'index.html: the JSON-LD address "{part}" is not in the visible text')
+    # The address is shown more than once: every "<number> <JSON-LD road>" and every "Town, ST ZIP"
+    # (a town of as many words as the JSON-LD one) in the text must be the JSON-LD address.
+    road = street.partition(' ')[2]
+    shown = re.findall(r'\b\d+\w*\s+' + re.escape(road) + r'(?!\w)', home.text) if road else []
+    shown += re.findall(r'\b' + r'\S+ ' * town.count(' ') + r'\w+, ' + re.escape(region) + r' \d{5}(?:-\d{4})?\b', home.text)
+    errors += [f'index.html: address "{s}" is shown; the JSON-LD address is {street}, {city}'
+               for s in shown if s not in (street, city)]
+    exact = re.compile(r'(?<!\w)' + re.escape(street.replace(',', '').lower()) + r'(?!\w).*(?<!\w)' + re.escape(postal) + r'(?!\w)')
     for what, link in [('map link', link) for link in home.links] + [('JSON-LD hasMap', biz.get('hasMap', ''))]:
         u = unquote_plus(link).replace(',', '').lower()
-        if 'google.com/maps' in u and (street.replace(',', '').lower() not in u or postal not in u):
+        if 'google.com/maps' in u and not exact.search(u):
             errors.append(f'index.html: {what} {link} does not point at {street}, {postal}')
 
     allowed = set()
