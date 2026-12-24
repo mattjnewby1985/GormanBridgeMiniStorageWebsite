@@ -25,6 +25,7 @@ class CheckSite(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
         for name in ('index.html', '404.html', 'sitemap.xml'):
             shutil.copy(SITE / name, self.tmp / name)
+        shutil.copytree(SITE / 'images', self.tmp / 'images')
 
     def edit(self, name, old, new):
         path = self.tmp / name
@@ -87,6 +88,34 @@ class CheckSite(unittest.TestCase):
     def test_mailto_link(self):
         self.edit('index.html', 'mailto:info@', 'mailto:rent@')
         self.assertFails('email rent@gormanministorage.com is shown or linked', 'no mailto: link')
+
+    def test_has_map(self):
+        self.edit('index.html', '"hasMap": "https://www.google.com/maps/dir/?api=1&destination=11+', '"hasMap": "https://www.google.com/maps/dir/?api=1&destination=21+')
+        self.assertFails('JSON-LD hasMap https://www.google.com/maps/dir/?api=1&destination=21+')
+
+    def test_long_description(self):
+        self.edit('index.html', 'Gate access 7 AM–8 PM. Rent online.">', 'Gate access 7 AM–8 PM. Rent your unit online any time.">')
+        self.assertFails('the meta description is 178 characters')
+
+    def test_missing_open_graph_tag(self):
+        self.edit('index.html', '<meta property="og:image:alt"', '<meta property="og:image:title"')
+        self.assertFails('<meta property="og:image:alt"> is missing')
+
+    def test_og_image_size(self):
+        self.edit('index.html', '<meta property="og:image:height" content="630">', '<meta property="og:image:height" content="600">')
+        self.assertFails('og:image is 1200x630; og:image:width/height say 1200x600')
+
+    def test_og_url(self):
+        self.edit('index.html', '<meta property="og:url" content="https://www.gormanministorage.com/">', '<meta property="og:url" content="https://gormanministorage.com/">')
+        self.assertFails('og:url https://gormanministorage.com/ and JSON-LD url')
+
+    def test_json_ld_id(self):
+        self.edit('index.html', '"@id": "https://www.gormanministorage.com/#business"', '"@id": "#business"')
+        self.assertFails('the JSON-LD @id #business is not on the canonical URL')
+
+    def test_json_ld_image_not_on_site(self):
+        self.edit('index.html', '"https://www.gormanministorage.com/images/facility-1400.webp"', '"https://www.gormanministorage.com/images/facility-1600.webp"')
+        self.assertFails('image https://www.gormanministorage.com/images/facility-1600.webp is not a file on this site')
 
     def test_json_ld_does_not_parse(self):
         self.edit('index.html', '"telephone": "+1-828-338-8956",', '"telephone": "+1-828-338-8956"')

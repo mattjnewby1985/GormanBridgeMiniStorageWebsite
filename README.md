@@ -15,7 +15,7 @@ Keep the business details (phone, hours, address, email) in sync between the vis
 
 Run from the repo root before pushing:
 
-- `python3 -I scripts/check_site.py`: the JSON-LD phone, address, hours and email match the visible text, the meta descriptions and the `tel:`, `mailto:` and map links (phone and email on `404.html` too), and `sitemap.xml` parses and lists the canonical URL. Standard library only.
+- `python3 -I scripts/check_site.py`: the JSON-LD phone, address, hours and email match the visible text, the meta descriptions and the `tel:`, `mailto:` and map links (phone and email on `404.html` too); the meta description fits in 160 characters, the Open Graph tags are complete and the share and JSON-LD images exist at their stated size; `sitemap.xml` parses and lists the canonical URL. Standard library only.
 - `python3 -I scripts/test_check_site.py`: tests for that check.
 - `node scripts/a11y_check.mjs`: in headless Chromium, keyboard focus is never hidden under the sticky header or the mobile bar, focus rings and hero text meet WCAG contrast, all content is in landmarks, every article has a heading and decorative icons are hidden from screen readers. Needs Playwright (preinstalled in cloud sessions; otherwise `npm i -g playwright && npx playwright install chromium`).
 - `npx --yes -p vnu-jar vnu index.html 404.html`: HTML validation (needs Java); it should print nothing.

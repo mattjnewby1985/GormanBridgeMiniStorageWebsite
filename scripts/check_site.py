@@ -3,25 +3,31 @@
 Run from the repo root: python3 -I scripts/check_site.py [site-dir]. Exits 1 on any mismatch.
 The SelfStorage JSON-LD block in index.html is the reference; these must agree with it:
   - phone: every tel: link and every number shown in index.html and 404.html;
-  - address: the street and "City, ST ZIP" in the visible text, and every Google Maps link;
+  - address: the street and "City, ST ZIP" in the visible text, every Google Maps link and hasMap;
   - hours: each opens-closes pair shown as "7:00 AM – 8:00 PM", "every day" or "daily" for a
     7-day schedule, and no other time of day in the visible text or the meta descriptions;
   - email: every mailto: link and every address shown.
+Share and search metadata: the meta description fits in 160 characters; the Open Graph tags are
+all present; canonical, og:url and the JSON-LD url are the same and @id is on that URL; every
+JSON-LD and og:image picture is a file on this site, and og:image:width/height are its real size.
 sitemap.xml must parse as a sitemap that lists the canonical URL, with valid lastmod dates.
 """
 import json
 import re
+import struct
 import sys
 import xml.etree.ElementTree as ET
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote_plus
+from urllib.parse import unquote, unquote_plus
 
 PHONE = re.compile(r'\(\d{3}\)\s?\d{3}-\d{4}|\b\d{3}[-.]\d{3}[-.]\d{4}\b')
 TIME = re.compile(r'\b(\d{1,2})(?::(\d{2}))?\s?([AP]M)\b')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
 SITEMAP = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+OPEN_GRAPH = ('og:type', 'og:site_name', 'og:locale', 'og:title', 'og:description', 'og:url',
+              'og:image', 'og:image:width', 'og:image:height', 'og:image:alt')
 
 
 class Page(HTMLParser):
@@ -79,6 +85,24 @@ def digits(phone):
     return re.sub(r'\D', '', phone)[-10:]
 
 
+def image_size(path):
+    """(width, height) of a PNG or JPEG file, else None."""
+    data = path.read_bytes()
+    if data[:8] == b'\x89PNG\r\n\x1a\n':
+        return struct.unpack('>II', data[16:24])
+    i = 2 if data[:2] == b'\xff\xd8' else len(data)
+    while i + 9 <= len(data) and data[i] == 0xFF:
+        marker = data[i + 1]
+        if marker == 0xFF:  # fill byte
+            i += 1
+        elif 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):  # start of frame
+            height, width = struct.unpack('>HH', data[i + 5:i + 9])
+            return width, height
+        else:
+            i += 2 + struct.unpack('>H', data[i + 2:i + 4])[0]
+    return None
+
+
 def check(root):
     home, missing = Page(root / 'index.html'), Page(root / '404.html')
     biz = next((d for d in home.ld if d.get('@type') == 'SelfStorage'), None)
@@ -100,10 +124,10 @@ def check(root):
     for part in (street, f"{a.get('addressLocality')}, {a.get('addressRegion')} {postal}"):
         if part not in home.text:
             errors.append(f'index.html: the JSON-LD address "{part}" is not in the visible text')
-    for link in home.links:
+    for what, link in [('map link', link) for link in home.links] + [('JSON-LD hasMap', biz.get('hasMap', ''))]:
         u = unquote_plus(link).replace(',', '').lower()
         if 'google.com/maps' in u and (street.replace(',', '').lower() not in u or postal not in u):
-            errors.append(f'index.html: map link {link} does not point at {street}, {postal}')
+            errors.append(f'index.html: {what} {link} does not point at {street}, {postal}')
 
     allowed = set()
     for spec in biz.get('openingHoursSpecification', []):
@@ -129,6 +153,34 @@ def check(root):
     if email and f'mailto:{email}' not in (link.lower() for link in home.links):
         errors.append(f'index.html: no mailto: link for the JSON-LD email {email}')
 
+    description = home.meta.get('description', '')
+    if not 0 < len(description) <= 160:
+        errors.append(f'index.html: the meta description is {len(description)} characters; search results cut it after about 160')
+    errors += [f'index.html: <meta property="{p}"> is missing' for p in OPEN_GRAPH if not home.meta.get(p)]
+    canonical = home.canonical or ''
+    if not canonical or not canonical == home.meta.get('og:url') == biz.get('url'):
+        errors.append(f'index.html: canonical {canonical}, og:url {home.meta.get("og:url")} and JSON-LD url {biz.get("url")} differ')
+    if not canonical or not str(biz.get('@id', '')).startswith(canonical):
+        errors.append(f'index.html: the JSON-LD @id {biz.get("@id")} is not on the canonical URL')
+
+    def local(url):
+        """The file on this site that an absolute URL on the canonical origin names, if it exists."""
+        path = root / unquote(url[len(canonical):]) if canonical and url.startswith(canonical) else None
+        return path if path and path.is_file() else None
+
+    images = biz.get('image', [])
+    for url in [biz.get('logo', ''), *([images] if isinstance(images, str) else images), home.meta.get('og:image', '')]:
+        if not local(url):
+            errors.append(f'index.html: image {url} is not a file on this site')
+    og_image = local(home.meta.get('og:image', ''))
+    if og_image:
+        size = image_size(og_image)
+        declared = (home.meta.get('og:image:width'), home.meta.get('og:image:height'))
+        if size is None:
+            errors.append(f'index.html: cannot read the size of og:image {og_image.name}; use a JPEG or PNG')
+        elif all(declared) and declared != tuple(map(str, size)):
+            errors.append(f'index.html: og:image is {size[0]}x{size[1]}; og:image:width/height say {declared[0]}x{declared[1]}')
+
     try:
         urlset = ET.parse(root / 'sitemap.xml').getroot()
     except (ET.ParseError, OSError) as e:
@@ -151,7 +203,8 @@ def main():
         errors = check(root)
     except (OSError, ValueError) as e:
         errors = [str(e)]
-    print('\n'.join(errors) or 'OK: the JSON-LD phone, address, hours and email match the pages and links; sitemap.xml is valid')
+    print('\n'.join(errors) or 'OK: the JSON-LD phone, address, hours and email match the pages and links; '
+                               'share metadata is complete; sitemap.xml is valid')
     sys.exit(1 if errors else 0)
 
 
