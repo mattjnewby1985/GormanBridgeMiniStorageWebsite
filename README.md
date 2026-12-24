@@ -4,7 +4,7 @@ Static one-page site for https://www.gormanministorage.com, hosted on GitHub Pag
 
 - `index.html` contains all markup, CSS and icons inline. It has no build step and no dependencies.
 - Rentals, pricing and payments are handled by ccStorage: https://gormancentralgroup.ccstorage.com/find_units
-- `images/`: optimized logo (`logo-240.webp`, `logo-480.webp`), social share image (`og-image.jpg`), and the original logo source PNGs.
+- `images/`: optimized logo (`logo-240.webp`, `logo-480.webp`), facility photo (`facility-800.webp`, `facility-1400.webp`; hero background and Security section), social share image (`og-image.jpg`), and the original logo source PNGs.
 - `favicon.png`, `apple-touch-icon.png`, `robots.txt`, `sitemap.xml`, `404.html`.
 - `scripts/`: the checks below. `_config.yml` keeps `scripts/`, this README and `AI_WORKFLOW_STATE.md` off the published site.
 
