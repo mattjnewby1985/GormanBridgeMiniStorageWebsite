@@ -93,6 +93,26 @@ class CheckSite(unittest.TestCase):
         self.edit('index.html', 'maps?q=11+Gorman', 'maps?q=211+Gorman')
         self.assertFails('map link https://www.google.com/maps?q=211+Gorman')
 
+    def test_shown_email(self):
+        self.edit('index.html', '<span>info@gormanministorage.com</span>', '<span>rent@gormanministorage.com</span>')
+        self.assertFails('email rent@gormanministorage.com is shown or linked')
+
+    def test_email_on_404_page(self):
+        self.edit('404.html', '</p></main>', ' Email <a href="mailto:rent@gormanministorage.com">rent@gormanministorage.com</a>.</p></main>')
+        self.assertFails('404.html: email rent@gormanministorage.com')
+
+    def test_no_phone_shown(self):
+        self.edit('index.html', '(828) 338-8956', 'Call us')
+        self.assertFails('no phone number is shown')
+
+    def test_sitemap_wrong_root(self):
+        self.edit('sitemap.xml', 'urlset', 'sitemapindex')
+        self.assertFails('not a sitemap urlset')
+
+    def test_no_selfstorage_block(self):
+        self.edit('index.html', '"@type": "SelfStorage"', '"@type": "LocalBusiness"')
+        self.assertFails('no SelfStorage JSON-LD block')
+
     def test_mailto_link(self):
         self.edit('index.html', 'mailto:info@', 'mailto:rent@')
         self.assertFails('email rent@gormanministorage.com is shown or linked', 'no mailto: link')

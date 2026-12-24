@@ -29,7 +29,7 @@ Live on GitHub Pages from `main` (PRs #1–#3 merged 2026-11-12). Owner verified
 ## Verification
 - Playwright render at 1280px and iPhone 13: no console errors, no horizontal scroll; JSON-LD parses
 - Owner confirmed all links and map on the live site
-- 2026-12-24 branch: `check_site.py` OK, 23 tests OK, `a11y_check.mjs` OK (it fails the previous page), vnu no messages, axe 0 violations at 320–1280 px; full-page renders unchanged apart from the hero list colour
+- 2026-12-24 branch: `check_site.py` OK, 30 tests OK, `a11y_check.mjs` OK (it fails the previous page), vnu no messages, axe 0 violations at 320–1280 px; full-page renders unchanged apart from the hero list colour
 - Not re-checked: the cloud session's network cannot reach the live site, public DNS or Google, so HTTPS enforcement, the bare-domain redirect, mail (MX) records and the ccStorage links need a session with that access or the owner
 
 ## Unresolved (owner)
