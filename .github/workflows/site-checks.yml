@@ -1,0 +1,31 @@
+# Runs the site checks on every pull request (not on pushes: a push to main deploys the site).
+# The commands are the ones in README.md > Checks. Requiring a pull request on main, and making
+# this job a required check, are repository settings (Settings > Branches or Rules).
+name: Site checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Site checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VNU_VERSION: 26.12.22  # vnu-jar on npm; bump on purpose, not by drift
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Business facts, share metadata and sitemap (check_site.py)
+        run: python3 -I scripts/check_site.py
+
+      - name: Tests for check_site.py
+        run: python3 -I scripts/test_check_site.py
+
+      - name: HTML validation (vnu, warnings fail too)
+        run: npx --yes --package="vnu-jar@${VNU_VERSION}" vnu --Werror index.html 404.html
