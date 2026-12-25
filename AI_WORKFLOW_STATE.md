@@ -61,4 +61,5 @@ Live on GitHub Pages from `main` (PRs #1–#3 merged 2026-11-12). Owner verified
 - `index.html`, `images/`, `README.md`, `CNAME`, `sitemap.xml`, `_config.yml`, `scripts/`, `.github/workflows/site-checks.yml`
 
 ## Next Step
-Owner: review and merge PR #4 (merging deploys), require a pull request on `main`, then add the Search Console TXT record and submit the sitemap.
+Session that pushes the 12-25 commits, in the same step: rewrite PR #4's title and body, which still describe only the 12-24 work (30 tests; camera and Pay My Bill copy unchanged), to cover the 12-25 changes with their answer tags and the 31 tests; once its Site checks job passes, mark the draft ready for review (a draft cannot be merged).
+Owner: then review and merge PR #4 (merging deploys), require a pull request on `main`, then add the Search Console TXT record and submit the sitemap.
