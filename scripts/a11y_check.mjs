@@ -7,6 +7,7 @@
 //  - All content sits in landmarks, every article has a heading, and no SVG is exposed to
 //    assistive tech without a name.
 //  - Hero text keeps 4.5:1 (3:1 if large) against the lightest pixel of the photo behind it (SC 1.4.3).
+//  - Nothing scrolls sideways (SC 1.4.10), and every mobile bar button is on screen, label whole.
 // Off-site requests (the Google map) get a stub page with a link at its top and bottom, standing
 // in for the embed's own controls, so the check runs offline. The map is loaded before each walk.
 import { createRequire } from 'node:module';
@@ -144,6 +145,16 @@ const structure = () => {
   };
 };
 
+// How far the page scrolls sideways (SC 1.4.10), and the mobile bar links that stick out of the
+// viewport or cut their label: the bar is fixed, so its overflow never makes the page scroll.
+const fit = () => ({
+  overflow: document.documentElement.scrollWidth - innerWidth,
+  cut: [...document.querySelectorAll('.mbar a')].filter(a => {
+    const r = a.getBoundingClientRect();
+    return r.width && (r.left < 0 || r.right > innerWidth || a.scrollWidth > a.clientWidth);
+  }).map(a => a.textContent.trim()),
+});
+
 // Hero text boxes measured first; then the text, icons, logo and bars are hidden so the
 // screenshot of each box is just the photo and gradient behind it.
 async function heroContrast(page, w) {
@@ -175,11 +186,14 @@ for (const w of [1280, 1024, 821, 820, 390, 320]) {
   if (s.outside.length) fail(`${w}px: content outside any landmark: ${s.outside.join(', ')}`);
   if (s.noHeading.length) fail(`${w}px: ${s.noHeading.length} article(s) without a heading: ${s.noHeading.join(' | ')}`);
   if (s.unnamedSvg) fail(`${w}px: ${s.unnamedSvg} SVG(s) exposed without a name (add aria-hidden="true" to decorative icons)`);
-  console.log(`${w}px: landmarks, article headings, SVG names checked; ${await heroContrast(page, w)}`);
+  const f = await page.evaluate(fit);
+  if (f.overflow > 0) fail(`${w}px: the page scrolls sideways by ${f.overflow}px`);
+  if (f.cut.length) fail(`${w}px: mobile bar button(s) off screen or cut off: ${f.cut.join(', ')}`);
+  console.log(`${w}px: landmarks, article headings, SVG names, fit checked; ${await heroContrast(page, w)}`);
   await page.context().close();
 }
 
 await browser.close();
 server.close();
-console.log(failed ? `${failed} failure(s)` : 'OK: focus stays visible, rings meet 3:1, structure and hero contrast pass');
+console.log(failed ? `${failed} failure(s)` : 'OK: focus stays visible, rings meet 3:1, structure, fit and hero contrast pass');
 process.exit(failed ? 1 : 0);

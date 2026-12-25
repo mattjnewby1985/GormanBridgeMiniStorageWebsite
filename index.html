@@ -171,7 +171,7 @@ footer a{color:#fff}
 
 /* Mobile action bar */
 .mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
-.mbar a{flex:1;justify-content:center}
+.mbar a{flex:1;justify-content:center;padding:.8em .4em}
 @media (max-width:820px){.mbar{display:flex}html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.btn:hover{transform:none}}
 </style>
@@ -329,7 +329,8 @@ footer a{color:#fff}
 
 <nav class="mbar" aria-label="Quick actions">
   <a class="btn btn-navy" href="tel:+18283388956"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Call</a>
-  <a class="btn btn-primary" href="https://gormancentralgroup.ccstorage.com/find_units" rel="noopener"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-cart"/></svg>Rent Online</a>
+  <a class="btn btn-primary" href="https://gormancentralgroup.ccstorage.com/find_units" rel="noopener" aria-label="Rent online"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-cart"/></svg>Rent</a>
+  <a class="btn btn-navy" href="https://gormancentralgroup.ccstorage.com/payment-methods/new" rel="noopener" aria-label="Pay my bill"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-card"/></svg>Pay</a>
 </nav>
 
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
