@@ -5,6 +5,7 @@ The SelfStorage JSON-LD block in index.html is the reference; these must agree w
   - phone: every tel: link and every number shown in index.html and 404.html;
   - address: every copy of the street and "City, ST ZIP" in the visible text, every Google Maps
     link and hasMap (exact house number and ZIP);
+  - area served: the town of every areaServed entry ("Woodfin" of "Woodfin, NC") in the visible text;
   - hours: each opens-closes pair shown as "7:00 AM – 8:00 PM", "every day" or "daily" for a
     7-day schedule, and no other time of day in the visible text or the meta descriptions;
   - email: every mailto: link and every address shown.
@@ -138,6 +139,12 @@ def check(root):
         u = unquote_plus(link).replace(',', '').lower()
         if 'google.com/maps' in u and not exact.search(u):
             errors.append(f'index.html: {what} {link} does not point at {street}, {postal}')
+    areas = biz.get('areaServed', [])
+    for area in [areas] if isinstance(areas, (str, dict)) else areas:
+        name = area.get('name', '') if isinstance(area, dict) else str(area)
+        place = name.split(',')[0].strip()
+        if not place or not re.search(r'(?<!\w)' + re.escape(place) + r'(?!\w)', home.text):
+            errors.append(f'index.html: the JSON-LD areaServed "{name}" is not named in the visible text')
 
     allowed = set()
     for spec in biz.get('openingHoursSpecification', []):
@@ -213,7 +220,7 @@ def main():
         errors = check(root)
     except (OSError, ValueError) as e:
         errors = [str(e)]
-    print('\n'.join(errors) or 'OK: the JSON-LD phone, address, hours and email match the pages and links; '
+    print('\n'.join(errors) or 'OK: the JSON-LD phone, address, area served, hours and email match the pages and links; '
                                'share metadata is complete; sitemap.xml is valid')
     sys.exit(1 if errors else 0)
 

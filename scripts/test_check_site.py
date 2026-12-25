@@ -93,6 +93,10 @@ class CheckSite(unittest.TestCase):
         self.edit('index.html', 'maps?q=11+Gorman', 'maps?q=211+Gorman')
         self.assertFails('map link https://www.google.com/maps?q=211+Gorman')
 
+    def test_area_served_not_shown(self):
+        self.edit('index.html', 'Serving Woodfin and Asheville.', 'Serving Asheville.')
+        self.assertFails('the JSON-LD areaServed "Woodfin, NC" is not named in the visible text')
+
     def test_shown_email(self):
         self.edit('index.html', '<span>info@gormanministorage.com</span>', '<span>rent@gormanministorage.com</span>')
         self.assertFails('email rent@gormanministorage.com is shown or linked')
