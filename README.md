@@ -4,9 +4,9 @@ Static one-page site for https://www.gormanministorage.com, hosted on GitHub Pag
 
 - `index.html` contains all markup, CSS and icons inline. It has no build step and no dependencies.
 - Rentals, pricing and payments are handled by ccStorage: https://gormancentralgroup.ccstorage.com/find_units
-- `images/`: optimized logo (`logo-240.webp`, `logo-480.webp`), facility photo (`facility-800.webp`, `facility-1400.webp`; hero background and Security section), social share image (`og-image.jpg`), and the original logo source PNGs.
+- `images/`: optimized logo (`logo-240.webp`, `logo-480.webp`), facility photo (`facility-800.webp`, `facility-1400.webp`; hero background and Security section), social share image (`og-image.jpg`), and the original logo source PNGs, which the page does not use.
 - `favicon.png`, `apple-touch-icon.png`, `robots.txt`, `sitemap.xml`, `404.html`.
-- `scripts/`: the checks below. `_config.yml` keeps `scripts/`, this README and `AI_WORKFLOW_STATE.md` off the published site.
+- `scripts/`: the checks below. `_config.yml` keeps `scripts/`, this README, `AI_WORKFLOW_STATE.md` and the two logo source PNGs off the published site; the PNGs stay in the repo.
 
 To edit: change `index.html`, commit, and push to `main`. GitHub Pages republishes automatically.
 Keep the business details (phone, hours, address, area served, email) in sync between the visible text and the JSON-LD block in `<head>`; `scripts/check_site.py` fails when they differ.
