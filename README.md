@@ -8,7 +8,7 @@ Static one-page site for https://www.gormanministorage.com, hosted on GitHub Pag
 - `favicon.png`, `apple-touch-icon.png`, `robots.txt`, `sitemap.xml`, `404.html`.
 - `scripts/`: the checks below. `_config.yml` keeps `scripts/`, this README, `AI_WORKFLOW_STATE.md` and the two logo source PNGs off the published site; the PNGs stay in the repo.
 
-To edit: change `index.html`, commit, and push to `main`. GitHub Pages republishes automatically.
+To edit: change `index.html` on a branch and open a pull request, which runs the site checks (see Checks). Merging to `main` republishes the site on GitHub Pages.
 Keep the business details (phone, hours, address, area served, email) in sync between the visible text and the JSON-LD block in `<head>`; `scripts/check_site.py` fails when they differ.
 
 ## Checks
