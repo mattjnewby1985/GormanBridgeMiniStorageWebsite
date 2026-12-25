@@ -50,7 +50,7 @@ Live on GitHub Pages from `main` (PRs #1–#3 merged 2026-11-12). Owner verified
 - Google Business Profile: owner sets Website = https://www.gormanministorage.com/ and hours = 7 AM–8 PM daily (E6)
 - More photos (gate and keypad, parking spaces, an open unit): owner shoots them on the next site visit, daylight, landscape, no plates or faces; a session resizes them, strips EXIF and adds them (E8)
 - Settings > Pages: owner checks Enforce HTTPS is on and types the bare domain in a browser; if it does not reach www, add GitHub Pages' apex A records at the registrar (E5)
-- Settings > Branches (or Rules): require a pull request before merging into `main`; optionally make the "Site checks" job required (E7)
+- `main` protection (E7): the owner's clean-up script requires a pull request on `main` (no approvals, admins included); check Settings > Branches after it runs. Optionally make the "Site checks" job required once it has run on a PR
 
 ## Constraints
 - Phone/hours/address/area served/email appear in both visible text and the JSON-LD in `index.html` `<head>`; change both together and run `python3 -I scripts/check_site.py`
@@ -61,5 +61,5 @@ Live on GitHub Pages from `main` (PRs #1–#3 merged 2026-11-12). Owner verified
 - `index.html`, `images/`, `README.md`, `CNAME`, `sitemap.xml`, `_config.yml`, `scripts/`, `.github/workflows/site-checks.yml`
 
 ## Next Step
-Session that pushes the 12-25 commits, in the same step: rewrite PR #4's title and body, which still describe only the 12-24 work (30 tests; camera and Pay My Bill copy unchanged), to cover the 12-25 changes with their answer tags and the 31 tests; once its Site checks job passes, mark the draft ready for review (a draft cannot be merged).
-Owner: then review and merge PR #4 (merging deploys), require a pull request on `main`, then add the Search Console TXT record and submit the sitemap.
+PR #4's title and body were rewritten on 2026-12-25 to cover the 12-25 changes with their answer tags and the 31 tests. Once its Site checks job passes on the branch head, a session marks the draft ready for review (a draft cannot be merged).
+Owner: then review and merge PR #4 (merging deploys), check `main` protection after the clean-up script runs, then add the Search Console TXT record and submit the sitemap.
